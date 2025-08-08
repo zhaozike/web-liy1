@@ -39,42 +39,7 @@ export const authOptions: NextAuthOptions = {
   ],
 
   callbacks: {
-    async signIn({ user, account, profile }) {
-      if (account?.provider === "google" || account?.provider === "email") {
-        try {
-          // 检查用户是否已存在
-          const { data: existingUser } = await supabase
-            .from('users')
-            .select('*')
-            .eq('email', user.email)
-            .single()
-
-          if (!existingUser) {
-            // 创建新用户
-            const { error } = await supabase
-              .from('users')
-              .insert({
-                email: user.email,
-                username: user.name,
-                avatar_url: user.image,
-                subscription_type: 'free'
-              })
-
-            if (error) {
-              console.error('创建用户失败:', error)
-              return false
-            }
-          }
-          return true
-        } catch (error) {
-          console.error('登录回调错误:', error)
-          return false
-        }
-      }
-      return true
-    },
-
-    async session({ session, token }) {
+        async session({ session, token }) {
       if (session?.user?.email) {
         try {
           // 从Supabase获取用户信息
